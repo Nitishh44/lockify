@@ -1,58 +1,54 @@
-
-
 $("#add_entry").submit(function(event){
     event.preventDefault();
-    this.submit(); // allow backend submit
+    this.submit();
 });
 
 $("#update_entry").submit(function(event){
-    event.preventDefault(); // Update form ka default submit rok diya gaya hai
-
+    event.preventDefault();
 
     var unindexed_array = $(this).serializeArray();
-    var data = {}
+    var data = {};
 
-    $.map(unindexed_array, function(n, i){
-        data[n['name']] = n['value'] // Form data ko object me convert kiya ja raha hai
-
-    })
-
-    console.log(data);
-
-    var request = {
-        "url": `http://localhost:3000/api/passwords/${data.id}`,
-        "method": "PUT",
-        "data": data // Backend ko update request bheji ja rahi hai
-
-    }
-
-   $.ajax(request).done(function(response){
-    alert("Data updated successfully!");
-    window.location.href = "/";
+    $.map(unindexed_array, function(n){
+        data[n['name']] = n['value'];
     });
-})
 
-if(window.location.pathname == "/"){
-    // Delete logic sirf home page par chalega
-    $ondelete = $(".table tbody td a.delete");
-    $ondelete.click(function(){
-        // Delete button par click event lagaya gaya hai
-        var id = $(this).attr("data-id")
-
-        var request = {
-            "url": `http://localhost:3000/api/passwords/${id}`,
-            "method": "DELETE",
-            // Backend ko delete request bheji ja rahi hai
+    $.ajax({
+        url: `/api/passwords/${data.id}`,
+        method: "PUT",
+        data: data
+    }).done(function(){
+        alert("Data updated successfully!");
+        window.location.href = "/dashboard";
+    }).fail(function(xhr){
+        if (xhr.status === 401) {
+            window.location.href = "/login";
+        } else {
+            alert("Update failed. Please try again.");
         }
+    });
+});
 
-        if(confirm("Do you really want to delete this record?")){
-            $.ajax(request).done(function(response){
+if (window.location.pathname === "/" || window.location.pathname === "/dashboard") {
+    $(".table tbody td a.delete").click(function(){
+        var id = $(this).attr("data-id");
+
+        if (confirm("Do you really want to delete this record?")) {
+            $.ajax({
+                url: `/api/passwords/${id}`,
+                method: "DELETE"
+            }).done(function(){
                 alert("Data deleted successfully!");
-                location.reload()
-                // Delete confirm hone ke baad page reload kiya jaata hai
-            })
+                location.reload();
+            }).fail(function(xhr){
+                if (xhr.status === 401) {
+                    window.location.href = "/login";
+                } else {
+                    alert("Delete failed. Please try again.");
+                }
+            });
         }
-    })
+    });
 }
 function togglePassword(id, btn) {
   fetch(`/api/passwords/${id}/show`)

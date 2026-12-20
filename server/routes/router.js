@@ -9,16 +9,17 @@ const controller = require('../controllers/controller');
 router.get('/', auth, services.homeRoutes);
 router.get('/add-entry', auth, services.add_entry);
 router.get('/update-entry', auth, services.update_entry);
-router.get('/add-password', services.add_entry);
-router.get('/dashboard' , auth, services.homeRoutes);
+router.get('/add-password', auth, services.add_entry);
+router.get('/dashboard', auth, services.homeRoutes);
 router.get('/login', (req, res) => {
   res.render('login');
 });
-// API
-router.post('/api/passwords', controller.create);
-router.get('/api/passwords', controller.find);
-router.get('/api/passwords/:id/show', controller.showPassword); // 👁 MUST BE HERE
-router.put('/api/passwords/:id', controller.update);
-router.delete('/api/passwords/:id', controller.delete);
+
+// API (all protected)
+router.post('/api/passwords', auth, controller.create);
+router.get('/api/passwords', auth, controller.find);
+router.get('/api/passwords/:id/show', auth, controller.showPassword);
+router.put('/api/passwords/:id', auth, controller.update);
+router.delete('/api/passwords/:id', auth, controller.delete);
 
 module.exports = router;

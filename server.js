@@ -6,6 +6,9 @@ const morgan = require('morgan');
 const bodyparser = require('body-parser');
 const path = require('path');
 // Required libraries import ki ja rahi hain
+if (!process.env.SESSION_SECRET || !process.env.ENCRYPTION_KEY) {
+  throw new Error('Missing SESSION_SECRET or ENCRYPTION_KEY in environment');
+}
 
 
 const connectDB = require('./server/database/connection');
@@ -28,9 +31,11 @@ app.use(express.static("assets"));
 // mongodb connection
 connectDB();
 
+app.set('trust proxy', 1);
+
 app.use(
   session({
-    secret: 'process.env.SESSION_SECRET',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
@@ -38,7 +43,9 @@ app.use(
     }),
     cookie: {
       maxAge: 1000 * 60 * 30, // half hour
-      secure: process.env.NODE_ENV === "production"
+      secure: 'auto',
+      httpOnly: true,
+      sameSite: 'lax'
     },
   })
 );
